@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ProxeeXZone - Download Astute Proxy</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              poppins: ['Poppins', 'sans-serif'],
+            },
+          },
+        },
+      }
+    </script>
+    <!-- Icons and Fonts -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="true" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    
+    <!-- Custom CSS for Animations -->
+    <style>
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .fade-in {
+        animation: fadeIn 0.5s ease-out forwards;
+      }
+    </style>
+
+    <!-- React Libraries -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-router-dom@6.23.1/dist/umd/react-router-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<link rel="stylesheet" href="/index.css">
+  <script type="importmap">
+{
+  "imports": {
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react-router-dom": "https://aistudiocdn.com/react-router-dom@^7.9.6",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/"
+  }
+}
+</script>
+  <script type="module" crossorigin src="/assets/index-BUrA4tW-.js"></script>
+</head>
+  <body class="bg-slate-100 dark:bg-slate-900">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect, createContext, useContext, StrictMode, useRef } = React;
+      const { createRoot } = ReactDOM;
+      const { HashRouter, Routes, Route, Link, useLocation } = ReactRouterDOM;
+
+      // --- 1. Theme Context & Hook ---
+      const ThemeContext = createContext(undefined);
+
+      const getInitialTheme = () => {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          const storedPrefs = window.localStorage.getItem('theme');
+          if (typeof storedPrefs === 'string' && (storedPrefs === 'light' || storedPrefs === 'dark')) {
+            return storedPrefs;
+          }
+        }
+        return 'dark'; // Default to dark mode
+      };
+
+      const ThemeProvider = ({ children }) => {
+        const [theme, setTheme] = useState(getInitialTheme);
+
+        useEffect(() => {
+          const root = window.document.documentElement;
+          if (theme === 'dark') {
+            root.classList.add('dark');
+          } else {
+            root.classList.remove('dark');
+          }
+          localStorage.setItem('theme', theme);
+        }, [theme]);
+
+        const toggleTheme = () => {
+          setTheme(prevTheme => (prevTheme === 'light' ? 'dark' : 'light'));
+        };
+
+        return (
+          <ThemeContext.Provider value={{ theme, toggleTheme }}>
+            {children}
+          </ThemeContext.Provider>
+        );
+      };
+
+      const useTheme = () => {
+        const context = useContext(ThemeContext);
+        if (context === undefined) {
+          throw new Error('useTheme must be used within a ThemeProvider');
+        }
+        return context;
+      };
+
+      // --- 2. Common Components ---
+      
+      const ScrollToTopButton = () => {
+        const [isVisible, setIsVisible] = useState(false);
+        const toggleVisibility = () => { window.pageYOffset > 300 ? setIsVisible(true) : setIsVisible(false); };
+        const scrollToTop = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); };
+        useEffect(() => {
+          window.addEventListener('scroll', toggleVisibility);
+          return () => window.removeEventListener('scroll', toggleVisibility);
+        }, []);
+        return (
+          <button type="button" onClick={scrollToTop} className={`fixed bottom-5 right-5 bg-indigo-600 text-white w-12 h-12 rounded-lg flex items-center justify-center text-xl shadow-lg hover:bg-indigo-700 transition-opacity duration-300 ${isVisible ? 'opacity-100' : 'opacity-0'}`} aria-label="Go to top">
+            <i className="fas fa-arrow-up"></i>
+          </button>
+        );
+      };
+
+      const Breadcrumb = ({ items }) => {
+        return (
+          <nav className="text-sm text-slate-500 dark:text-slate-400 mb-4 max-w-4xl mx-auto" aria-label="Breadcrumb">
+            <ol className="list-none p-0 inline-flex flex-wrap">
+              {items.map((item, index) => (
+                <li key={index} className="flex items-center">
+                  {item.path ? (
+                    <Link to={item.path} className="hover:text-indigo-500">{item.label}</Link>
+                  ) : (
+                    <span className="text-slate-600 dark:text-slate-500 truncate">{item.label}</span>
+                  )}
+                  {index < items.length - 1 && (
+                    <svg className="fill-current w-3 h-3 mx-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512">
+                      <path d="M285.476 272.971L91.132 467.314c-9.373 9.373-24.569 9.373-33.941 0l-22.667-22.667c-9.357-9.357-9.375-24.522-.04-33.901L188.505 256 34.484 101.255c-9.335-9.379-9.317-24.544.04-33.901l22.667-22.667c9.373-9.373 24.569 9.373 33.941 0L285.475 239.03c9.373 9.372 9.373 24.568.001 33.941z" />
+                    </svg>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        );
+      };
+      
+      const Header = () => {
+        const { theme, toggleTheme } = useTheme();
+        return (
+          <header className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm sticky top-0 z-50 border-b border-slate-200/50 dark:border-slate-800/50 transition-colors duration-300">
+            <div className="container mx-auto px-4 py-3 flex justify-between items-center">
+              <div className="flex items-center space-x-4">
+                <Link to="/" className="text-3xl font-extrabold">
+                  <span className="text-indigo-600 dark:text-indigo-500">ProxeeX</span>
+                  <span className="text-slate-900 dark:text-white">Zone</span>
+                </Link>
+              </div>
+              <div className="flex items-center space-x-4">
+                <button onClick={toggleTheme} aria-label="Toggle theme" className={`relative text-lg flex items-center justify-between bg-slate-200 dark:bg-slate-800 p-1 rounded-full w-14 h-8 transition-colors`}>
+                  <i className="fas fa-sun text-yellow-500 pl-1"></i>
+                  <i className="fas fa-moon text-indigo-300 pr-1"></i>
+                  <span className={`absolute bg-white dark:bg-slate-900 w-6 h-6 rounded-full shadow-md transform transition-transform duration-300 left-1 top-1 ${theme === 'dark' ? 'translate-x-6' : ''}`}></span>
+                </button>
+                <button className="text-slate-800 dark:text-white text-2xl hidden sm:block">
+                  <i className="fas fa-search"></i>
+                </button>
+              </div>
+            </div>
+          </header>
+        );
+      };
+
+      const Footer = () => {
+        const openInNewTab = (url) => { if (url && url !== '#') { window.open(url, '_blank', 'noopener,noreferrer'); } };
+        const SocialButton = ({ icon, name, baseColor, hoverColor, href }) => (
+          <button onClick={() => openInNewTab(href)} className={`flex-1 text-center py-3 px-4 rounded-lg text-white font-semibold transition-colors duration-300 ${baseColor} ${hoverColor}`}>
+            <i className={`${icon} mr-2`}></i>{name}
+          </button>
+        );
+        return (
+          <footer className="bg-white dark:bg-slate-900/70 text-slate-600 dark:text-slate-400 mt-12 pt-10 transition-colors duration-300 ring-1 ring-slate-900/5">
+            <div className="max-w-4xl mx-auto px-4">
+              <div className="mb-10">
+                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2 flex items-center">Social Plugin <span className="w-2 h-2 bg-indigo-500 rounded-full ml-2"></span></h3>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  <SocialButton icon="fab fa-facebook-f" name="Facebook" baseColor="bg-blue-600" hoverColor="hover:bg-blue-700" href="#" />
+                  <SocialButton icon="fab fa-telegram-plane" name="Telegram" baseColor="bg-sky-500" hoverColor="hover:bg-sky-600" href="#" />
+                  <SocialButton icon="fab fa-instagram" name="Instagram" baseColor="bg-pink-500" hoverColor="hover:bg-pink-600" href="#" />
+                  <SocialButton icon="fab fa-youtube" name="Youtube" baseColor="bg-red-600" hoverColor="hover:bg-red-700" href="#" />
+                </div>
+              </div>
+              <div className="text-center py-8">
+                <h2 className="text-4xl font-extrabold mb-2">
+                  <span className="text-indigo-600 dark:text-indigo-500">ProxeeX</span>
+                  <span className="text-slate-900 dark:text-white">Zone</span>
+                </h2>
+                <p className="max-w-md mx-auto mb-6">Explore gaming tips & tricks, resources and more right here!</p>
+                <div className="flex justify-center space-x-4 text-xl">
+                  <button onClick={() => openInNewTab('#')} className="hover:text-indigo-500"><i className="fab fa-facebook-f"></i></button>
+                  <button onClick={() => openInNewTab('#')} className="hover:text-indigo-500"><i className="fab fa-youtube"></i></button>
+                  <button onClick={() => openInNewTab('#')} className="hover:text-indigo-500"><i className="fab fa-instagram"></i></button>
+                  <button onClick={() => openInNewTab('#')} className="hover:text-indigo-500"><i className="fab fa-telegram-plane"></i></button>
+                </div>
+              </div>
+            </div>
+            <div className="bg-slate-200 dark:bg-black py-4 transition-colors duration-300">
+              <div className="max-w-4xl mx-auto px-4 text-center md:flex md:justify-between items-center text-sm">
+                <div className="flex justify-center space-x-4 mb-2 md:mb-0">
+                  <a href="#" onClick={(e) => e.preventDefault()} className="hover:text-slate-900 dark:hover:text-white">Home</a>
+                  <a href="#" onClick={(e) => e.preventDefault()} className="hover:text-slate-900 dark:hover:text-white">About</a>
+                  <a href="#" onClick={(e) => e.preventDefault()} className="hover:text-slate-900 dark:hover:text-white">Contact us</a>
+                  <a href="#" onClick={(e) => e.preventDefault()} className="hover:text-slate-900 dark:hover:text-white">Privacy Policy</a>
+                </div>
+                <p>&copy; All Right Reserved Copyright &copy; ProxeeXZone</p>
+              </div>
+            </div>
+          </footer>
+        );
+      };
+
+      // --- 3. Pages ---
+      
+      const OverviewPage = () => {
+        const FeatureTable = () => {
+          const features = [ { name: 'All Bundles', description: 'From legendary to mythic outfits unlocked' }, { name: 'Unlimited Diamonds', description: 'Get diamonds and coins for free' }, { name: 'Emotes', description: 'Use all emotes anytime' }, { name: 'Weapon Skins', description: 'Rare & upgraded guns available' }, { name: 'No Root', description: 'Fully works without rooting your Android' }, { name: 'Anti-Ban', description: "Doesn't touch official servers – safe to use" }, { name: 'No Login', description: 'Play as guest with full access' }, ];
+          return (
+            <div className="my-8">
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2"><i className="fas fa-gamepad text-indigo-400"></i>Key Features of Astute Free Fire Proxy</h2>
+              <div className="overflow-x-auto rounded-lg ring-1 ring-slate-900/5 shadow-lg">
+                <table className="w-full text-left table-auto">
+                  <thead className="bg-slate-50 dark:bg-slate-800/50">
+                    <tr><th className="p-4 font-semibold text-slate-800 dark:text-white w-2/5">Feature</th><th className="p-4 font-semibold text-slate-800 dark:text-white w-3/5">Description</th></tr>
+                  </thead>
+                  <tbody className="bg-white dark:bg-slate-900/50">
+                    {features.map((feature, index) => (
+                      <tr key={index} className="border-b border-slate-200 dark:border-slate-700 last:border-b-0">
+                        <td className="p-4 font-medium text-slate-900 dark:text-white">{feature.name}</td>
+                        <td className="p-4 text-slate-700 dark:text-slate-300">{feature.description}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          );
+        };
+        const breadcrumbItems = [ { label: 'Home', path: '/' }, { label: 'Free Fire', path: '/' }, { label: 'Astute Proxy Server Download' }, ];
+        return (
+          <>
+            <Breadcrumb items={breadcrumbItems} />
+            <article className="max-w-4xl mx-auto bg-white dark:bg-slate-900/70 shadow-xl ring-1 ring-slate-900/5 rounded-xl p-6 md:p-10 my-8">
+              <h1 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-6">Astute Free Fire Proxy Server: Download Information</h1>
+              <div className="mb-6 relative overflow-hidden rounded-lg"><img src="https://files.manuscdn.com/user_upload_by_module/session_file/310519663232785318/sIumySaDIKHZQBBa.jpg" alt="Anime character with sunglasses" className="w-full rounded-lg shadow-lg shadow-indigo-500/20" /></div>
+              <div className="prose dark:prose-invert prose-lg max-w-none text-slate-700 dark:text-slate-300 space-y-6">
+                <p>Welcome! This page provides all the details you need about the <strong className="text-slate-900 dark:text-white">Astute Free Fire Proxy Server</strong>. We believe in transparency, so you can understand exactly what you're downloading and how it enhances your gaming experience.</p>
+                <h2 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2"><i className="fas fa-question-circle text-indigo-400"></i>What is the Astute Free Fire Proxy Server?</h2>
+                <p>The <strong className="text-slate-900 dark:text-white">Astute Proxy Server</strong> is a custom-built private environment for Free Fire enthusiasts. It's not a hack or a cheat, but rather a sandboxed server that lets you experience the game with everything unlocked. Think of it as a VIP pass to explore all the premium items and features Garena has to offer, without any impact on your official game account.</p>
+                <h2 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2"><i className="fas fa-star text-yellow-400"></i>Why Do People Download It?</h2>
+                <p>Players love the Astute Proxy Server for several reasons:</p>
+                <ul className="space-y-4">
+                  <li className="flex items-start"><i className="fas fa-infinity text-cyan-400 mr-3 w-5 text-center flex-shrink-0 pt-1"></i><span><strong>Total Freedom:</strong> Instantly access every skin, bundle, emote, and weapon in the game. It's the ultimate way to customize your character and find your perfect style.</span></li>
+                  <li className="flex items-start"><i className="fas fa-shield-alt text-green-400 mr-3 w-5 text-center flex-shrink-0 pt-1"></i><span><strong>Safe Exploration:</strong> Because it operates on a separate server, your main account is never at risk. You can experiment freely without fear of bans or penalties.</span></li>
+                  <li className="flex items-start"><i className="fas fa-lightbulb text-purple-400 mr-3 w-5 text-center flex-shrink-0 pt-1"></i><span><strong>Strategic Advantage:</strong> Test out different character skills and weapon attachments to discover powerful combinations you can apply in the official game.</span></li>
+                </ul>
+                <FeatureTable />
+                <div className="my-8"><img src="https://files.manuscdn.com/user_upload_by_module/session_file/310519663232785318/SJxbOeeVCkhJZikt.jpg" alt="Game character" className="w-full rounded-lg shadow-lg shadow-indigo-500/20" /><p className="text-center text-slate-500 dark:text-slate-400 mt-2 italic">Unlock your full potential.</p></div>
+                <h2 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2"><i className="fas fa-info-circle text-sky-400"></i>Version Details & User Benefits</h2>
+                <p>This download is for the latest version, fully compatible with the <strong className="text-amber-400">OB51 Update</strong>. We regularly update the server to ensure a smooth, bug-free experience. By using this proxy, you benefit from:</p>
+                <ul className="space-y-4">
+                  <li className="flex items-start"><i className="fas fa-rocket text-red-400 mr-3 w-5 text-center flex-shrink-0 pt-1"></i><span><strong>Instant Access:</strong> No waiting, no grinding. Everything is unlocked the moment you log in.</span></li>
+                  <li className="flex items-start"><i className="fas fa-user-friends text-blue-400 mr-3 w-5 text-center flex-shrink-0 pt-1"></i><span><strong>Guest Login:</strong> No need to use your personal credentials. The proxy works perfectly with a guest account.</span></li>
+                  <li className="flex items-start"><i className="fas fa-mobile-alt text-slate-400 mr-3 w-5 text-center flex-shrink-0 pt-1"></i><span><strong>Android Optimized:</strong> The app is lightweight and designed to run smoothly on a wide range of Android devices without rooting.</span></li>
+                </ul>
+                <h2 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2"><i className="fas fa-question text-orange-400"></i>Frequently Asked Questions (FAQ)</h2>
+                <dl className="space-y-4">
+                  <div><dt className="font-semibold text-slate-900 dark:text-white">Is this safe for my device?</dt><dd>Absolutely. The file is scanned for viruses and is 100% clean. It does not require special permissions that could compromise your device.</dd></div>
+                  <div><dt className="font-semibold text-slate-900 dark:text-white">Will I get banned on my main Free Fire account?</dt><dd>No. The proxy server is completely separate from the official Garena servers. Your activity here has no connection to your main account.</dd></div>
+                  <div><dt className="font-semibold text-slate-900 dark:text-white">Does this cost money?</dt><dd>No, this tool is provided completely free of charge. We support the project through non-intrusive ads on this website.</dd></div>
+                </dl>
+                <div className="flex justify-center pt-8">
+                  <Link to="/instructions" className="w-full max-w-md text-center bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold py-4 px-8 rounded-lg hover:from-indigo-700 hover:to-purple-700 transition-all hover:scale-105 duration-300 flex items-center justify-center space-x-2 text-xl shadow-lg shadow-indigo-500/30">
+                    <span>Continue to Next Step</span><i className="fas fa-arrow-right"></i>
+                  </Link>
+                </div>
+              </div>
+            </article>
+          </>
+        );
+      };
+
+      const InstructionsPage = () => {
+        const breadcrumbItems = [ { label: 'Home', path: '/' }, { label: 'Instructions' }, ];
+        return (
+          <>
+            <Breadcrumb items={breadcrumbItems} />
+            <article className="max-w-4xl mx-auto bg-white dark:bg-slate-900/70 shadow-xl ring-1 ring-slate-900/5 rounded-xl p-6 md:p-10 my-8">
+              <h1 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-6">Installation Guide & Verification</h1>
+              <div className="prose dark:prose-invert prose-lg max-w-none text-slate-700 dark:text-slate-300 space-y-6">
+                <p>You're one step closer to an enhanced gaming experience! This page provides essential instructions for a successful installation and explains our verification process, which helps us keep the service free and secure.</p>
+                <div className="bg-blue-50 dark:bg-blue-900/30 border-l-4 border-blue-500 p-4 rounded-md my-6"><p className="font-semibold text-blue-800 dark:text-blue-300">Please read these instructions carefully to ensure the proxy server works correctly on your device.</p></div>
+                <h2 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2"><i className="fas fa-cogs text-indigo-400"></i>How to Install the Astute Proxy APK</h2>
+                <ol className="list-decimal list-inside space-y-3">
+                  <li><strong className="text-slate-900 dark:text-white">Enable Unknown Sources:</strong> Before you can install the APK, you need to allow your device to install apps from outside the Google Play Store.
+                    <ul className="list-disc list-inside ml-6 mt-2 text-base">
+                      <li>Go to your device's <strong className="text-slate-900 dark:text-white">Settings</strong>.</li>
+                      <li>Navigate to <strong className="text-slate-900 dark:text-white">Security</strong> or <strong className="text-slate-900 dark:text-white">Privacy</strong>.</li>
+                      <li>Find the option labeled "Install unknown apps" or "Unknown sources" and enable it for your browser or file manager.</li>
+                    </ul>
+                  </li>
+                  <li><strong className="text-slate-900 dark:text-white">Download the APK File:</strong> Proceed to the final page using the button at the bottom to get the download link.</li>
+                  <li><strong className="text-slate-900 dark:text-white">Install the Application:</strong> Once downloaded, open the APK file from your notifications or file manager. Tap "Install" and wait for the process to complete.</li>
+                  <li><strong className="text-slate-900 dark:text-white">Launch and Play:</strong> Open the app. You will land directly inside a modded Free Fire lobby with everything unlocked. No login is required—just play and enjoy!</li>
+                </ol>
+                <h2 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2"><i className="fas fa-shield-check text-green-500"></i>Why is Verification Needed?</h2>
+                <p>We implement a quick verification step to protect our download links from harmful bots and automated scripts. This ensures that only real users can access the files, which helps us:</p>
+                <ul className="space-y-4">
+                  <li className="flex items-start"><i className="fas fa-server text-sky-400 mr-3 w-5 text-center flex-shrink-0 pt-1"></i><span>Keep our servers online and available for everyone.</span></li>
+                  <li className="flex items-start"><i className="fas fa-file-alt text-purple-400 mr-3 w-5 text-center flex-shrink-0 pt-1"></i><span>Ensure the integrity of the file you download.</span></li>
+                  <li className="flex items-start"><i className="fas fa-ad text-yellow-500 mr-3 w-5 text-center flex-shrink-0 pt-1"></i><span>Support the project through our ad partners, allowing us to keep this service 100% free.</span></li>
+                </ul>
+                <p>The verification is simple, free, and only takes a moment. We appreciate your understanding and support!</p>
+                <div className="bg-yellow-50 dark:bg-yellow-900/30 border-l-4 border-yellow-500 p-4 rounded-md my-6">
+                  <h3 className="font-semibold text-yellow-800 dark:text-yellow-300 flex items-center gap-2"><i className="fas fa-exclamation-triangle"></i>Important Tips & Warnings</h3>
+                  <ul className="list-disc list-inside mt-2 text-yellow-700 dark:text-yellow-200">
+                    <li><strong className="text-yellow-800 dark:text-yellow-100">Do not</strong> use your main account credentials. Always use the guest login option.</li>
+                    <li>This proxy is for fun and experimentation. It is not intended for competitive play.</li>
+                    <li>Ensure you have a stable internet connection for the best experience.</li>
+                  </ul>
+                </div>
+                <h2 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2"><i className="fas fa-question text-orange-400"></i>Installation FAQs</h2>
+                <dl className="space-y-4">
+                  <div><dt className="font-semibold text-slate-900 dark:text-white">The app is not installing. What should I do?</dt><dd>Make sure you have enabled "Install unknown apps" in your Android settings. Also, ensure you have enough storage space on your device.</dd></div>
+                  <div><dt className="font-semibold text-slate-900 dark:text-white">Is rooting my device necessary?</dt><dd>No, not at all. The Astute Proxy Server is designed to work on all Android devices without needing root access.</dd></div>
+                  <div><dt className="font-semibold text-slate-900 dark:text-white">Can I install this alongside the original Free Fire app?</dt><dd>Yes, the proxy app has a different package name, so it can be installed on the same device as the official game without any conflicts.</dd></div>
+                </dl>
+                <div className="flex justify-center pt-8">
+                  <Link to="/prepare" className="w-full max-w-md text-center bg-gradient-to-r from-green-500 to-cyan-500 text-white font-bold py-4 px-8 rounded-lg hover:from-green-600 hover:to-cyan-600 transition-all hover:scale-105 duration-300 flex items-center justify-center space-x-2 text-xl shadow-lg shadow-green-500/30">
+                    <span>Proceed</span><i className="fas fa-arrow-right"></i>
+                  </Link>
+                </div>
+              </div>
+            </article>
+          </>
+        );
+      };
+
+      const PreparationPage = () => {
+        const breadcrumbItems = [ { label: 'Home', path: '/' }, { label: 'Instructions', path: '/instructions' }, { label: 'Preparation' }, ];
+        const [progress, setProgress] = useState(0);
+        const [statusText, setStatusText] = useState('Initializing...');
+        const [animationComplete, setAnimationComplete] = useState(false);
+        useEffect(() => {
+          const totalDuration = 7000;
+          const intervalTime = 70;
+          const increment = (intervalTime / totalDuration) * 100;
+          setStatusText('Processing...');
+          const interval = setInterval(() => {
+            setProgress(prev => {
+              const newProgress = prev + increment;
+              if (newProgress >= 100) {
+                clearInterval(interval);
+                setStatusText('Secure Link Generated');
+                setAnimationComplete(true);
+                return 100;
+              }
+              if (newProgress > 75) { setStatusText('Generating...'); }
+              else if (newProgress > 30) { setStatusText('Creating Link...'); }
+              return newProgress;
+            });
+          }, intervalTime);
+          return () => clearInterval(interval);
+        }, []);
+        return (
+          <>
+            <Breadcrumb items={breadcrumbItems} />
+            <article className="max-w-4xl mx-auto bg-white dark:bg-slate-900/70 shadow-xl ring-1 ring-slate-900/5 rounded-xl p-6 md:p-10 my-8">
+              <h1 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-6">Final Preparation</h1>
+              <div className="prose dark:prose-invert prose-lg max-w-none text-slate-700 dark:text-slate-300 space-y-6">
+                <p>Your download is almost ready. This final page provides detailed file information, compatibility checks, and what other users are saying. We want you to be completely confident in your download.</p>
+                <h2 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2"><i className="fas fa-file-archive text-indigo-400"></i>File Details</h2>
+                <div className="space-y-4">
+                  <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-lg ring-1 ring-slate-900/5">
+                    <p className="font-semibold text-indigo-500 dark:text-indigo-400 mb-2">Option 1: Auto OBB</p>
+                    <ul className="space-y-2">
+                      <li><strong className="text-slate-900 dark:text-white w-32 inline-block">File Name:</strong> Astute_Proxy_AutoObb_OB51.apk</li>
+                      <li><strong className="text-slate-900 dark:text-white w-32 inline-block">Size:</strong> 160 MB</li>
+                      <li><strong className="text-slate-900 dark:text-white w-32 inline-block">Update:</strong> Obb51 (Latest)</li>
+                      <li><strong className="text-slate-900 dark:text-white w-32 inline-block">Scan Status:</strong> <span className="text-green-500 font-semibold">Safe</span></li>
+                    </ul>
+                  </div>
+                  <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-lg ring-1 ring-slate-900/5">
+                    <p className="font-semibold text-indigo-500 dark:text-indigo-400 mb-2">Option 2: Direct Install</p>
+                    <ul className="space-y-2">
+                      <li><strong className="text-slate-900 dark:text-white w-32 inline-block">File Name:</strong> Astute_Proxy_OB51.apk</li>
+                      <li><strong className="text-slate-900 dark:text-white w-32 inline-block">Size:</strong> 430 MB</li>
+                      <li><strong className="text-slate-900 dark:text-white w-32 inline-block">Update:</strong> Obb51 (Latest)</li>
+                      <li><strong className="text-slate-900 dark:text-white w-32 inline-block">Scan Status:</strong> <span className="text-green-500 font-semibold">Safe</span></li>
+                    </ul>
+                  </div>
+                </div>
+                <h2 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2"><i className="fas fa-mobile-alt text-sky-400"></i>Compatibility Information</h2>
+                <p>The Astute Proxy Server is designed for broad compatibility. Please ensure your device meets these minimum requirements for optimal performance:</p>
+                <ul className="list-disc list-inside">
+                  <li><strong className="text-slate-900 dark:text-white">Android Version:</strong> 5.0 (Lollipop) or higher.</li>
+                  <li><strong className="text-slate-900 dark:text-white">RAM:</strong> 2 GB minimum.</li>
+                  <li><strong className="text-slate-900 dark:text-white">Storage:</strong> At least 200 MB of free space.</li>
+                </ul>
+                <h2 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2"><i className="fas fa-chart-line text-green-400"></i>What's New in This Version? (Changelog)</h2>
+                <p>We're constantly improving the experience. Here’s what’s new in the latest update:</p>
+                <ul className="list-disc list-inside">
+                  <li>Updated to support the latest <strong className="text-amber-400">Free Fire OB51 patch</strong>.</li>
+                  <li>Added all new bundles and weapon skins from the recent update.</li>
+                  <li>Improved server stability and reduced latency.</li>
+                  <li>Fixed minor bugs related to emote animations.</li>
+                </ul>
+                <h2 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2"><i className="fas fa-star text-yellow-400"></i>User Reviews</h2>
+                <div className="space-y-4">
+                  <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-lg ring-1 ring-slate-900/5">
+                    <div className="flex items-center mb-1"><span className="font-semibold text-slate-900 dark:text-white">MahiFFQueen143</span><div className="ml-auto text-yellow-400"><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i></div></div>
+                    <p className="italic">"This is amazing! I can finally try out all the cool skins I could never afford. Works perfectly on my device. Highly recommend!"</p>
+                  </div>
+                  <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-lg ring-1 ring-slate-900/5">
+                    <div className="flex items-center mb-1"><span className="font-semibold text-slate-900 dark:text-white">FF_KingGamer07</span><div className="ml-auto text-yellow-400"><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="far fa-star"></i></div></div>
+                    <p className="italic">"Really good tool for checking out new items. The download was fast and installation was easy. A bit of lag sometimes but overall great."</p>
+                  </div>
+                </div>
+                <h2 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2"><i className="fas fa-tasks text-purple-400"></i>Your Download Progress</h2>
+                <p>We've prepared everything to ensure a smooth and secure download. Your request has been processed, and the file is ready on our high-speed server.</p>
+                <div className="w-full bg-gray-200 rounded-full dark:bg-gray-700 my-4">
+                  <div className="bg-indigo-600 text-xs font-medium text-blue-100 text-center p-1 leading-none rounded-full transition-width duration-100 ease-linear" style={{ width: `${progress}%` }}>
+                    {statusText}
+                  </div>
+                </div>
+                <p>The next page contains your unique download link. Click the button below to proceed and get your file.</p>
+                <div className="flex justify-center pt-8 min-h-[88px]">
+                  {animationComplete && (
+                    <Link to="/download" className="w-full max-w-md text-center bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold py-4 px-8 rounded-lg hover:from-indigo-700 hover:to-purple-700 transition-all hover:scale-105 duration-300 flex items-center justify-center space-x-2 text-xl shadow-lg shadow-indigo-500/30 fade-in">
+                      <span>Continue to Download Page</span><i className="fas fa-arrow-right"></i>
+                    </Link>
+                  )}
+                </div>
+              </div>
+            </article>
+          </>
+        );
+      };
+
+      const DownloadPage = () => {
+        const DownloadSection = () => {
+          const openInNewTab = (url) => { window.open(url, '_blank', 'noopener,noreferrer'); };
+          return (
+            <div className="bg-slate-100 dark:bg-slate-900/50 p-6 rounded-lg my-8 text-center space-y-4 ring-1 ring-slate-900/5">
+              <h3 className="text-3xl font-bold text-slate-900 dark:text-white">Astute Proxy Server</h3>
+              <div className="space-y-3 flex flex-col items-center">
+                <p className="text-indigo-500 dark:text-indigo-400 font-semibold">Proxy App (Direct Download)</p>
+                <button onClick={() => openInNewTab('https://www.mediafire.com/file/ftcv0jwzb0awia7/Astute+Beta+Vip+Proxy.apk/file')} className="w-full max-w-sm bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold py-3 px-6 rounded-lg hover:from-indigo-700 hover:to-purple-700 transition-all hover:scale-105 duration-300 flex items-center justify-center space-x-2 text-lg shadow-lg shadow-indigo-500/30">
+                  <span>Astute Beta App (Auto Obb)</span>
+                </button>
+                <button onClick={() => openInNewTab('https://www.mediafire.com/file/i61c0y83jleokxt/Astute+Beta.apk.zip/file?dkey=mppeh91n24b&r=1346')} className="w-full max-w-sm bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold py-3 px-6 rounded-lg hover:from-indigo-700 hover:to-purple-700 transition-all hover:scale-105 duration-300 flex items-center justify-center space-x-2 text-lg shadow-lg shadow-indigo-500/30">
+                  <span>Astute Beta App (Direct Install)</span>
+                </button>
+                <p className="text-indigo-500 dark:text-indigo-400 font-semibold pt-2">Watch Apply Process</p>
+                <button onClick={() => openInNewTab('https://www.youtube.com/watch?v=BAvnDkK8Gjs&t=234s')} className="w-full max-w-sm bg-gradient-to-r from-red-600 to-red-700 text-white font-bold py-3 px-6 rounded-lg hover:from-red-700 hover:to-red-800 transition-all hover:scale-105 duration-300 flex items-center justify-center space-x-2 text-lg shadow-lg shadow-red-500/30">
+                  <span>Watch Now ▶️</span>
+                </button>
+              </div>
+            </div>
+          );
+        };
+        const breadcrumbItems = [ { label: 'Home', path: '/' }, { label: 'Instructions', path: '/instructions' }, { label: 'Preparation', path: '/prepare' }, { label: 'Download' }, ];
+        return (
+          <>
+            <Breadcrumb items={breadcrumbItems} />
+            <article className="max-w-4xl mx-auto bg-white dark:bg-slate-900/70 shadow-xl ring-1 ring-slate-900/5 rounded-xl p-6 md:p-10 my-8">
+              <h1 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-6">Your Download is Ready!</h1>
+              <div className="prose dark:prose-invert prose-lg max-w-none text-slate-700 dark:text-slate-300 space-y-6">
+                <p>Thank you for completing the previous steps. Your secure download link for the <strong className="text-slate-900 dark:text-white">Astute Free Fire Proxy Server</strong> has been generated and is available below. We appreciate your patience and support, which allows us to continue providing these tools for free.</p>
+                <h2 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2"><i className="fas fa-list-check text-indigo-400"></i>Final Instructions & Summary</h2>
+                <p>Here is a quick recap of the installation process. Please follow these steps after downloading the file to ensure everything works correctly:</p>
+                <ol className="list-decimal list-inside space-y-2">
+                  <li>Make sure "Install from Unknown Sources" is enabled in your device settings.</li>
+                  <li>Tap the downloaded APK file to begin the installation.</li>
+                  <li>Once installed, open the application and use the guest login option.</li>
+                  <li>Enjoy unlimited access to all in-game items!</li>
+                </ol>
+                <h2 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2"><i className="fas fa-lightbulb text-yellow-400"></i>Last-Minute Tips</h2>
+                <p>To make your experience even better, consider these final tips:</p>
+                <ul className="list-disc list-inside">
+                  <li><strong>Restart Your Device:</strong> If you experience any lag or performance issues after installation, a simple device restart can often resolve them.</li>
+                  <li><strong>Clear Cache:</strong> Regularly clearing the app's cache from your device settings can help maintain smooth performance.</li>
+                  <li><strong>Join our Community:</strong> For updates, support, and to connect with other players, consider joining our Telegram channel (link available in the app).</li>
+                </ul>
+                <h2 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2"><i className="fas fa-question text-orange-400"></i>Final FAQs</h2>
+                <dl className="space-y-4">
+                  <div><dt className="font-semibold text-slate-900 dark:text-white">What if the download link doesn't work?</dt><dd>Our links are hosted on reliable servers like MediaFire. If you encounter an issue, please try refreshing the page or using a different browser. If the problem persists, the link may be temporarily down for an update.</dd></div>
+                  <div><dt className="font-semibold text-slate-900 dark:text-white">How will I get future updates?</dt><dd>We recommend bookmarking our website. When a new version of the proxy server is released, you can download it from here by following the same process.</dd></div>
+                </dl>
+                <p className="text-center pt-4">Click the button below to start your download. Thank you for visiting ProxeeXZone!</p>
+                <DownloadSection />
+              </div>
+            </article>
+          </>
+        );
+      };
+
+      // --- 4. Main App Component ---
+      const App = () => {
+        const location = useLocation();
+        useEffect(() => {
+          window.scrollTo(0, 0);
+        }, [location.pathname]);
+
+        return (
+          <div className="text-slate-800 dark:text-slate-200 min-h-screen font-poppins transition-colors duration-300">
+            <Header />
+            <main className="px-4 py-6 md:px-8">
+              <Routes>
+                <Route path="/" element={<OverviewPage />} />
+                <Route path="/instructions" element={<InstructionsPage />} />
+                <Route path="/prepare" element={<PreparationPage />} />
+                <Route path="/download" element={<DownloadPage />} />
+              </Routes>
+            </main>
+            <Footer />
+            <ScrollToTopButton />
+          </div>
+        );
+      };
+      
+      // --- 5. Render the App ---
+      const rootElement = document.getElementById('root');
+      const root = createRoot(rootElement);
+      root.render(
+        <StrictMode>
+          <ThemeProvider>
+            <HashRouter>
+              <App />
+            </HashRouter>
+          </ThemeProvider>
+        </StrictMode>
+      );
+    </script>
+</body>
+</html>
